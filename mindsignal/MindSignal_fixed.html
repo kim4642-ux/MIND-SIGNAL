@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>마음신호</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#effaf5,#f5f1ff);font-family:Arial,sans-serif;color:#29364b}header,main{max-width:1150px;margin:auto;padding:22px}h1{margin:0}header p,.note{color:#718096;font-size:13px;line-height:1.5}.intro,.card{background:white;border-radius:20px;padding:20px;margin-bottom:16px;box-shadow:0 6px 22px #33445510}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card h2{font-size:18px;margin-top:0}.cam{height:210px;background:#1e2c3d;border-radius:15px;display:grid;place-items:center;color:white;overflow:hidden;position:relative}video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}button{border:0;border-radius:12px;padding:11px 14px;background:#dff3e9;color:#31594c;font-weight:bold;cursor:pointer;margin:4px 2px}.purple{background:#eee8ff;color:#594b85}.dark{background:#34445c;color:white}.emotions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.emotion{background:#f4f6f9;border:2px solid transparent;border-radius:13px;padding:12px 4px;text-align:center;cursor:pointer}.emotion b{display:block;font-size:24px}.emotion.active{border-color:#79b59d;background:#effaf4}input{width:100%;accent-color:#6c9c8a}.stage,.activity,.reward{background:#f1f6ff;border-radius:14px;padding:13px;margin:10px 0}.activity{background:#fff9ed}.activity p{font-size:13px;color:#667085}.bar{height:13px;background:#fff;border-radius:20px;overflow:hidden}.bar div{height:100%;width:0;background:#86c6a8}.wide{grid-column:span 2}.full{grid-column:1/-1}.chart{height:190px}@media(max-width:800px){.grid{grid-template-columns:1fr 1fr}.wide{grid-column:span 2}}@media(max-width:560px){.grid{grid-template-columns:1fr}.wide,.full{grid-column:auto}}
+</style></head><body>
+<header><h1>🌱 마음신호</h1><p>Mind Signal · 마음을 알아차리고, 나에게 맞는 방법 찾기</p></header><main>
+<div class="intro"><b>안녕! 오늘 네 마음은 어떤가요?</b><p>마음신호는 감정을 맞히거나 평가하지 않아요. 지금 마음을 알아보고, 도움이 되는 방법을 함께 찾아봐요.</p></div>
+<div class="grid">
+<section class="card"><h2>① 얼굴 움직임 살펴보기</h2><div class="cam"><video id="video" autoplay playsinline muted></video><div id="camMsg" style="position:absolute;text-align:center">카메라를 켜면 얼굴 움직임 신호를 살펴봐요.</div></div><button id="start">카메라 켜기</button><button class="purple" id="stop">카메라 끄기</button><p class="note" id="face">아직 얼굴 움직임을 분석하지 않았어요.</p><p class="note">얼굴 움직임만으로 실제 감정을 알 수 없어요. 영상은 브라우저에서만 처리하며 저장하지 않습니다.</p></section>
+<section class="card"><h2>② 내 마음 고르기</h2><div class="emotions" id="emotions"><div class="emotion" data-m="편안해요"><b>😌</b>편안해요</div><div class="emotion" data-m="기뻐요"><b>😄</b>기뻐요</div><div class="emotion" data-m="슬퍼요"><b>😢</b>슬퍼요</div><div class="emotion" data-m="화나요"><b>😠</b>화나요</div><div class="emotion" data-m="답답해요"><b>😣</b>답답해요</div><div class="emotion" data-m="불안해요"><b>😟</b>불안해요</div></div><p><b>마음이 얼마나 크게 느껴지나요?</b></p><input id="level" type="range" min="1" max="10" value="3"><p id="levelText">3 / 10</p><div class="stage"><b id="stage">1단계 · 차분한 상태</b><p id="stageDesc">지금 마음을 알아차리고 있어요.</p></div><p class="note" id="va">정서 좌표: 마음을 선택하면 표시됩니다.</p></section>
+<section class="card"><h2>③ 지금 해볼 활동</h2><div id="activities" class="note">먼저 지금 마음을 선택해 주세요.</div><button class="dark" id="help">🙋 선생님께 도움 요청</button><p class="note" id="helpMsg"></p></section>
+<section class="card"><h2>④ 마음 성장 게이지</h2><div style="font-size:38px">🌱</div><b id="praise">마음을 알아차리는 것부터 시작!</b><div class="reward">⭐ 모은 별: <b id="stars">0</b><div class="bar"><div id="bar"></div></div><small id="next">다음 새싹까지 3개</small></div><p class="note">진정했는지가 아니라 감정을 표현하고 조절 방법을 시도한 노력을 응원해요.</p></section>
+<section class="card wide"><h2>⑤ 활동 전후 마음 살펴보기</h2><p class="note">① 감정과 강도를 고른 뒤 ‘활동 전 기록’을 누르고, 활동을 해본 다음 강도를 바꿔 ‘활동 후 기록’을 누르면 그래프에 두 점이 나타나요.</p><button id="before">활동 전 기록</button><button class="purple" id="after">활동 후 기록</button><div class="chart"><canvas id="chart"></canvas></div><p class="note" id="record"></p></section>
+<section class="card full"><b>사용 안내</b><p class="note">교육·정서조절 지원용 시제품이며 진단이나 치료 도구가 아닙니다. 안전이 걱정되거나 힘들 때는 가까운 선생님·보호자에게 직접 알려주세요. 도움 요청 버튼은 화면 표시만 하며 실제 알림을 전송하지 않습니다.</p></section>
+</div></main>
+<script>
+const $=x=>document.getElementById(x);let mood='',stars=0,stream=null,tracker=null,raf=null,chart;
+const plans={
+low:[['🌬️ 풍선 호흡','풍선이 커졌다 작아진다고 상상하며 천천히 숨 쉬어요.'],['🎨 마음 색칠하기','지금 마음을 색깔로 표현해 봐요.'],['💬 마음 말하기','“나는 지금 ___한 기분이야”라고 말해봐요.']],
+mid:[['🫧 잠깐 멈춤','발바닥이 바닥에 닿는 느낌을 알아차려요.'],['🌿 조용한 곳 찾기','선생님과 함께 조용한 곳에서 쉬어요.'],['🙋 도움 요청','“도와주세요” 또는 “잠깐 쉬고 싶어요”라고 말해봐요.']],
+high:[['🧑‍🏫 어른에게 알리기','혼자 해결하지 않아도 돼요. 가까운 어른에게 알려요.'],['🔈 자극 줄이기','성인과 함께 안전하고 조용한 곳으로 이동해요.'],['🫶 안전한 거리','물건을 내려놓고 다른 사람과 안전한 거리를 유지해요.']]
+};
+const moodExtras={
+'화나요':['🧱 안전한 거리 두기','물건을 내려놓고 사람들과 잠시 거리를 둔 뒤 어른에게 알려요.'],
+'슬퍼요':['💌 마음 전하기','믿을 수 있는 사람에게 속상한 마음을 말하거나 그림으로 보여줘요.'],
+'불안해요':['🖐️ 주변 살펴보기','눈에 보이는 것 5가지를 천천히 찾아보며 지금 있는 장소를 확인해요.'],
+'답답해요':['🚶 몸 움직이기','어른과 함께 안전한 공간에서 천천히 걷거나 몸을 가볍게 움직여요.'],
+'기뻐요':['🌟 기쁨 나누기','기쁜 이유를 말하거나 함께 나누고 싶은 사람에게 알려줘요.'],
+'편안해요':['🌱 마음 알아차리기','편안한 지금의 몸 느낌과 마음을 잠깐 살펴봐요.']
+};
+function update(){
+ let n=+$('level').value,s=n<=3?'low':n<=6?'mid':'high';
+ $('levelText').textContent=n+' / 10';
+ $('stage').textContent=s==='low'?'1단계 · 차분한 상태':s==='mid'?'2단계 · 마음이 불편해요':'3단계 · 어른의 도움이 필요할 수 있어요';
+ $('stageDesc').textContent=s==='low'?'마음을 알아차리고 나에게 맞는 활동을 골라봐요.':s==='mid'?'잠깐 멈추고 몸과 마음을 돌봐요.':'혼자 해결하지 않아도 괜찮아요. 가까운 어른에게 도움을 요청해요.';
+ let v=['기뻐요','편안해요'].includes(mood)?0.6:['화나요','슬퍼요','답답해요'].includes(mood)?-0.6:-0.3;
+ $('va').textContent=mood?`정서 좌표(자기보고 기반): Valence ${v.toFixed(1)} · Arousal ${((n-5.5)/4.5).toFixed(1)}`:'정서 좌표: 마음을 선택하면 표시됩니다.';
+ let list=mood?[...plans[s]]:[];
+ if(mood && moodExtras[mood]) list[0]=moodExtras[mood];
+ $('activities').innerHTML=list.map(a=>`<div class="activity"><b>${a[0]}</b><p>${a[1]}</p><button onclick="done()">해봤어요! ⭐</button></div>`).join('')||'먼저 지금 마음을 선택해 주세요.';
+}
+document.querySelectorAll('.emotion').forEach(e=>e.onclick=()=>{document.querySelectorAll('.emotion').forEach(x=>x.classList.remove('active'));e.classList.add('active');mood=e.dataset.m;$('praise').textContent='내 마음을 표현했어요! 참 잘했어요.';update()});$('level').oninput=update;
+function done(){stars++;$('stars').textContent=stars;$('bar').style.width=(stars%3)/3*100+'%';$('next').textContent=stars%3===0?'새싹이 자랐어요! 🌿':`다음 새싹까지 ${3-stars%3}개`;$('praise').textContent=stars%3===0?'🌼 마음 새싹이 자랐어요!':'✨ 나에게 맞는 방법을 시도했어요!'}
+$('help').onclick=()=>{$('helpMsg').textContent='도움 요청을 표시했어요. 실제 알림은 전송되지 않으니 가까운 어른에게 직접 알려주세요.';$('praise').textContent='도움을 요청하는 것도 용기 있는 선택이에요!'};
+chart=new Chart($('chart'),{type:'line',data:{labels:[],datasets:[{label:'마음의 크기(자기보고)',data:[],borderWidth:3,tension:.3}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,max:10}}}});
+function log(t){if(!mood){$('record').textContent='먼저 마음을 선택해 주세요.';return}chart.data.labels.push(t);chart.data.datasets[0].data.push(+$('level').value);chart.update();$('record').textContent=`${t}: ${mood}, ${$('level').value}/10 기록 완료`}$('before').onclick=()=>log('활동 전');$('after').onclick=()=>log('활동 후');
+async function start(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia) throw Error('카메라는 HTTPS 또는 localhost에서 사용할 수 있어요.');
+  $('camMsg').style.display='block';$('camMsg').textContent='카메라와 얼굴 분석 모델을 준비하고 있어요…';
+  stream=await navigator.mediaDevices.getUserMedia({video:true});
+  $('video').srcObject=stream;
+  await $('video').play();
+  const mp=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+  const fs=await mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  const options={baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'CPU'},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true};
+  tracker=await mp.FaceLandmarker.createFromOptions(fs,options);
+  $('camMsg').style.display='none';
+  $('face').textContent='얼굴 분석이 시작됐어요. 표정은 감정 판정이 아닌 움직임 신호로만 표시됩니다.';
+  detect();
+ }catch(e){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  $('video').srcObject=null;
+  $('camMsg').style.display='block';
+  $('camMsg').textContent='얼굴 분석을 시작하지 못했어요: '+(e.message||e);
+ }
+}
+function detect(){if(!tracker||!stream)return;let v=$('video');if(v.readyState>=2){let r=tracker.detectForVideo(v,performance.now()),c=r.faceBlendshapes?.[0]?.categories;if(c){let g=n=>c.find(x=>x.categoryName===n)?.score||0;$('face').textContent=`얼굴 움직임 신호(감정 판정 아님): 눈썹 내림 ${(g('browDownLeft')+g('browDownRight')).toFixed(2)} · 입 벌림 ${g('jawOpen').toFixed(2)} · 미소 움직임 ${(g('mouthSmileLeft')+g('mouthSmileRight')).toFixed(2)}`}}raf=requestAnimationFrame(detect)}
+$('start').onclick=start;$('stop').onclick=()=>{if(raf)cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;tracker=null;$('video').srcObject=null;$('camMsg').style.display='block';$('camMsg').textContent='카메라가 꺼졌어요.'};
+</script></body></html>

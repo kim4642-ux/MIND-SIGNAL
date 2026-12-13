@@ -1,0 +1,12 @@
+{
+  "name": "mind-signal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.16.0" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "check": "node --check script.js && node --check model.js && node --check server.js",
+    "test": "node --test test.mjs"
+  }
+}

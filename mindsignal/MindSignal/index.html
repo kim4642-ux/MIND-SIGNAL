@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마음신호 · Mind Signal</title>
+<link rel="stylesheet" href="./style.css">
+<script async id="chartLibrary" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+<script type="module" src="./script.js"></script>
+</head>
+<body>
+<header class="mast"><a class="brand" href="#top"><span class="mark" aria-hidden="true">🌱</span><span>마음신호 <small>MIND SIGNAL</small></span></a><span class="chip">교육용 · 이 기기에서 얼굴 분석</span></header>
+<main id="top">
+<div class="intro"><div class="hero-copy"><span class="eyebrow">나를 돌보는 작은 연습</span><h1>오늘 내 마음은<br>어떤 신호를 보낼까?</h1><p>마음을 알아차리고, 놀이로 나에게 맞는 방법을 찾아봐요.</p><a class="jump" href="#feel">내 마음 고르기 ↓</a></div><div class="hero-art" aria-hidden="true"><span>✦</span><span>🌱</span><span>✧</span></div></div>
+<nav aria-label="활동 순서"><a href="#vision">01 얼굴 움직임</a><a href="#feel">02 마음 고르기</a><a href="#talk">03 마음 대화</a><a href="#play">04 마음 놀이</a><a href="#timeline">05 마음 기록</a></nav>
+<div class="grid">
+<section class="card" id="vision"><div class="heading"><div><span class="eyebrow">01 / 얼굴 움직임</span><h2>얼굴 움직임 살펴보기</h2></div><span class="chip" id="visionMode">카메라 꺼짐</span></div>
+<div class="cam"><video id="video" hidden autoplay playsinline muted aria-label="내 카메라"></video><canvas id="mesh" aria-hidden="true"></canvas><div id="camMsg">카메라를 켜거나 가상 시연을 선택해요.</div></div>
+<div class="row"><button id="start">📷 카메라 켜기</button><button class="purple" id="demo">가상 시연</button><button class="plain" id="stop" disabled>끄기</button></div>
+<div id="demoControls" class="demoControls" hidden><label for="preset">가상 움직임</label><select id="preset"><option value="tense">눈썹·입꼬리 내림</option><option value="smile">입꼬리 올림</option><option value="open">입 벌림</option><option value="rest">작은 움직임</option></select></div>
+<p class="note" id="face" role="status">아직 얼굴 움직임을 분석하지 않았어요.</p>
+<div id="major" class="major"></div>
+<details><summary>Blendshapes 전체 수치 <span id="shapeCount">—</span></summary><p class="note">수치는 움직임 계수(0~1), Δ는 직전 표시값과의 차이예요. 감정 확률이 아니에요.</p><div id="shapes" class="shapes"></div></details>
+<p class="note">카메라 영상·메시·원본 계수는 전송하거나 저장하지 않아요. 표정만으로 마음을 알 수 없어요.</p></section>
+<section class="card" id="feel"><div class="heading"><div><span class="eyebrow">02 / 자기보고</span><h2>내 마음 고르기</h2></div><span class="chip lilac">네 말이 먼저예요</span></div>
+<div class="emotions" id="emotions"><button class="emotion" type="button" data-m="편안해요" aria-pressed="false"><b>😌</b>편안해요</button><button class="emotion" type="button" data-m="기뻐요" aria-pressed="false"><b>😄</b>기뻐요</button><button class="emotion" type="button" data-m="슬퍼요" aria-pressed="false"><b>😢</b>슬퍼요</button><button class="emotion" type="button" data-m="화나요" aria-pressed="false"><b>😠</b>화나요</button><button class="emotion" type="button" data-m="답답해요" aria-pressed="false"><b>😣</b>답답해요</button><button class="emotion" type="button" data-m="불안해요" aria-pressed="false"><b>😟</b>불안해요</button></div>
+<div class="level-label"><label for="level"><b>마음이 얼마나 크게 느껴지나요?</b></label><output id="levelText" for="level">3 / 10</output></div><input id="level" type="range" min="1" max="10" value="3"><div class="scale note"><span>조금</span><span>아주 크게</span></div>
+<div class="stage"><b id="stage"></b><p id="stageDesc"></p></div>
+<h3>Russell 정서 지도</h3>
+<div class="map-wrap"><svg id="map" viewBox="0 0 440 230" role="img" aria-labelledby="mapTitle"><title id="mapTitle">가로: 부정에서 긍정, 세로: 이완에서 각성</title>
+<rect x="45" y="24" width="175" height="90" rx="10" fill="#fcece9"/><rect x="220" y="24" width="175" height="90" rx="10" fill="#fff5df"/><rect x="45" y="114" width="175" height="90" rx="10" fill="#f0edfc"/><rect x="220" y="114" width="175" height="90" rx="10" fill="#e7f5ee"/>
+<path d="M45 114H395M220 24V204" fill="none" stroke="#8f959f" stroke-dasharray="4 4"/>
+<g class="map-label"><text x="220" y="16" text-anchor="middle">↑ 각성</text><text x="220" y="222" text-anchor="middle">↓ 이완</text><text x="3" y="118">부정</text><text x="405" y="118">긍정</text><text x="55" y="44">긴장</text><text x="355" y="44">활력</text><text x="55" y="193">침잠</text><text x="355" y="193">편안</text></g>
+<line id="mapGap" class="mapGap" visibility="hidden"/><circle id="reportDot" r="7" fill="#117453" stroke="white" stroke-width="2" visibility="hidden"/><circle id="faceDot" r="7" fill="#714bc0" stroke="white" stroke-width="2" visibility="hidden"/></svg></div>
+<div class="map-legend"><span id="va">자기보고: 선택 전</span><span id="faceVa">얼굴 참고: 없음</span></div><p class="note">V: 긍정·부정 방향 / A: 각성·이완 방향. 강도는 감정별 기본 좌표와 원점 사이의 거리에 반영해요.</p>
+</section>
+<section class="card" id="talk"><div class="heading"><div><span class="eyebrow">03 / 공감 대화</span><h2>마음에게 말 걸기</h2></div><span class="chip lilac" id="apiState">기기 내 안내</span></div>
+<div class="stage compare"><b id="compareTitle">표정–말 비교 대기 중</b><p id="compareText">얼굴 참고 신호가 있고 문장을 보내면 두 방향을 조심스럽게 비교해요.</p></div>
+<div id="messages" class="messages" role="log" aria-label="마음 대화"><p class="bubble">안녕! 오늘 마음에 남은 일을 짧게 이야기해도 좋아요.</p></div>
+<div class="row suggestions"><button type="button" class="plain sample" data-text="나 완전 괜찮아!">“나 완전 괜찮아!”</button><button type="button" class="plain sample" data-text="발표할 생각에 불안해요.">“발표할 생각에 불안해요.”</button></div>
+<form id="chatForm" class="chatForm"><label class="sr" for="message">대화 문장</label><input id="message" type="text" autocomplete="off" maxlength="300" required placeholder="마음 이야기를 적어봐요"><button id="send">보내기</button></form>
+<p class="note" id="chatStatus" role="status"></p>
+<details><summary>보호자·교사용 Gemini 설정</summary><p class="note">기본값은 전송 안 함. 보호자나 교사가 설정을 확인해 주세요. 동의한 경우에만 대화 문장과 최근 대화, 선택한 감정·강도·좌표, 활동 전후 요약을 Google Gemini에 보내요. 이름·학교·연락처는 적지 마세요. 얼굴 영상이나 원본 계수는 보내지 않아요.</p><label class="consent"><input type="checkbox" id="consent" autocomplete="off" disabled> 이 세션에서 Gemini 전송에 동의해요.</label><label class="consent"><input type="checkbox" id="faceConsent" autocomplete="off" disabled> 선택: 실제 카메라를 켰을 때 얼굴 참고 좌표와 방향 비교 결과도 함께 보내요.</label></details>
+<details><summary>시연용 · 동적 프롬프트 입력 보기</summary><p class="note">최근 대화에서 사용한 구조화 입력이에요. 메시지 원문과 API 키는 여기 표시하지 않아요.</p><pre id="context">대화 전</pre></details>
+</section>
+<section class="card" id="play"><div class="heading"><div><span class="eyebrow">04 / 마음 놀이</span><h2>지금 해볼 활동</h2></div><span class="chip">골라서 연습</span></div>
+<div id="activities" class="note"></div>
+<details><summary>다른 마음 도구 더 보기</summary><div id="toolButtons" class="row"></div><div class="stage" id="toolResult" role="status" hidden></div><button type="button" class="purple" id="toolAI" hidden>Gemini로 내 마음에 맞추기</button></details>
+<div class="row"><button class="dark" id="help">🙋 어른에게 도움 부탁하기</button></div><p class="note" id="helpMsg" role="status"></p>
+<div class="reward"><div class="heading"><b>🌱 마음 성장 게이지</b><span>⭐ <b id="stars">0</b></span></div><progress id="bar" value="0" max="3" aria-label="마음 성장 게이지"></progress><small id="next">다음 새싹까지 3개</small><p id="praise" role="status">마음을 알아차리는 것부터 시작!</p><p class="note">감정을 표현하고, 도움을 요청하고, 방법을 시도한 노력을 응원해요. 감정이 줄지 않아도 괜찮아요.</p></div>
+</section>
+<section class="card full" id="timeline"><div class="heading"><div><span class="eyebrow">05 / 세션 기록</span><h2>마음 변화 타임라인</h2></div><button id="clear" class="plain">기록 초기화</button></div>
+<p class="note">활동 전 기록 → 활동 → 감정·강도 다시 선택 → 활동 후 기록. 대화나 선택도 기록에 남아요. 그래프는 자기보고 기준이에요. 활동 전과 후 지점은 별도 표시돼요.</p>
+<div class="row"><button id="before">활동 전 기록</button><button id="after" class="purple">활동 후 기록</button></div>
+<div class="chart"><canvas id="chart" aria-label="시간에 따른 자기보고 V와 A"></canvas><div id="chartFallback" hidden></div></div>
+<p class="note" id="record" role="status">마음을 고르면 기록이 시작돼요.</p><p class="note" id="change"></p>
+<details><summary>기록 목록</summary><ul id="history"></ul></details></section>
+<section class="card full ethics"><b>사용 안내</b><p>이 앱은 교육용 시제품이며 진단이나 치료 도구가 아니에요. 실제 아동 대상으로 검증하지 않았어요. 안전이 걱정되면 가까운 보호자·선생님께 직접 알려주세요. 도움 버튼은 알림을 보내지 않아요. 대화와 기록은 새로고침하면 지워져요.</p></section>
+</div></main>
+<footer>마음신호 · 감성컴퓨팅 프로젝트</footer>
+</body></html>
